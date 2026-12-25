@@ -32,7 +32,8 @@
     "bytic/collections": "^1.0",
     "bytic/filesystem": "^1.0|^2.0",
     "bytic/locale-detector": "^1.0|^2.0",
-    "symfony/finder": "^6.0|^7.0",
+    "symfony/finder": "^6.0|^7.0|^8.0",
+    "symfony/translation-contracts": "^2.5|^3.0",
     "psr/http-server-middleware": "^1.0"
   },
   "require-dev": {

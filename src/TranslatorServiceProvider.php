@@ -23,7 +23,7 @@ class TranslatorServiceProvider extends AbstractSignatureServiceProvider impleme
      */
     public function provides()
     {
-        return ['translator', 'translation.languages', 'translation.loader'];
+        return ['translator', 'translation.languages'];
     }
 
     /**

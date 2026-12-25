@@ -20,7 +20,7 @@ trait HasTranslations
     {
         $slug = $this->getTranslateRoot() . '.' . $slug;
 
-        return $this->getTranslator()->trans($slug, $params, $language);
+        return $this->getTranslator()->trans($slug, $params, null, $language ?: null);
     }
 
     /**

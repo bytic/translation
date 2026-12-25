@@ -8,20 +8,20 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  *
  */
-class TranslatableMessage implements \Stringable
+class TranslatableMessage implements \Stringable, TranslatableInterface
 {
     private string $message;
     private array $parameters;
     private ?string $domain;
 
-    public function __construct(string $message, array $parameters = [], string $domain = null)
+    public function __construct(string $message, array $parameters = [], ?string $domain = null)
     {
         $this->message = $message;
         $this->parameters = $parameters;
         $this->domain = $domain;
     }
 
-    public static function create(string $message, array $parameters = [], string $domain = null): self
+    public static function create(string $message, array $parameters = [], ?string $domain = null): self
     {
         return new self($message, $parameters, $domain);
     }
@@ -50,7 +50,7 @@ class TranslatableMessage implements \Stringable
         return $this->domain;
     }
 
-    public function trans(TranslatorInterface $translator, string $locale = null): string
+    public function trans(TranslatorInterface $translator, ?string $locale = null): string
     {
         return $translator->trans($this->getMessage(), array_map(
             static function ($parameter) use ($translator, $locale) {
