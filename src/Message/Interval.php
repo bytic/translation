@@ -1,6 +1,6 @@
 <?php
 
-namespace Nip\I18n\Translator\Message;
+namespace Nip\I18n\Message;
 
 use Nip\I18n\Exception\InvalidArgumentException;
 

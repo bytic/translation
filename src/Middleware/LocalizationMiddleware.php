@@ -50,8 +50,9 @@ class LocalizationMiddleware implements MiddlewareInterface
         Detector::setConfigFromArray($this->config);
         $detected = Detector::detect($request, $this->translator);
         if ($detected) {
-            /** @noinspection PhpUndefinedMethodInspection */
-            $request->setLocale($detected);
+            if (is_callable([$request, 'setLocale'])) {
+                $request->setLocale($detected);
+            }
             if ($this->hasTranslator()) {
                 if ($this->getTranslator()->isSupportedLocale($detected)) {
                     $this->getTranslator()->setPersistedLocale($detected);

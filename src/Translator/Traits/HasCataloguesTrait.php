@@ -106,11 +106,12 @@ trait HasCataloguesTrait
     protected function doLoadCatalogue($locale): void
     {
         $catalogue = new MessageCatalogue($locale);
+        // Set before loading, so that the fallback locales can be used when a resource is missing
+        $this->setCatalogue($locale, $catalogue);
 
         if ($this->hasResources($locale)) {
             $this->getResourceCollection($locale)->loadIntoCatalogue($this, $catalogue);
         }
-        $this->setCatalogue($locale, $catalogue);
     }
 
     /**

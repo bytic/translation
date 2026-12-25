@@ -15,7 +15,7 @@ trait TranslateTrait
     /**
      * {@inheritdoc}
      */
-    public function trans(string $id, array $parameters = [], string $domain = null, string $locale = null): string
+    public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
     {
         if (empty($domain)) {
             $domain = MessageCatalogueInterface::DEFAULT_DOMAIN;
@@ -44,15 +44,16 @@ trait TranslateTrait
      */
     public function transChoice($id, $number, array $parameters = [], $domain = null, $locale = null)
     {
-        if (!$this->formatter instanceof ChoiceMessageFormatterInterface) {
+        $formatter = $this->getFormatter();
+        if (!$formatter instanceof ChoiceMessageFormatterInterface) {
             throw new LogicException(
                 sprintf(
                     'The formatter "%s" does not support plural translations.',
-                    get_class($this->formatter)
+                    get_class($formatter)
                 )
             );
         }
-        if (null === $domain) {
+        if (empty($domain)) {
             $domain = 'messages';
         }
         $id = (string)$id;
@@ -66,7 +67,7 @@ trait TranslateTrait
                 break;
             }
         }
-        return $this->formatter->choiceFormat($catalogue->get($id, $domain), $number, $locale, $parameters);
+        return $formatter->choiceFormat($catalogue->get($id, $domain), $number, $locale, $parameters);
     }
 
     /**

@@ -28,7 +28,10 @@ trait LegacyCodeTrait
      */
     public function getLanguages()
     {
-        return app('translation.languages');
+        $languages = app('translation.languages');
+
+        // The container wraps arrays in a collection object
+        return $languages instanceof \Traversable ? iterator_to_array($languages) : (array) $languages;
     }
 
     /**

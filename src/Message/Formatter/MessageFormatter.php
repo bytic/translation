@@ -16,7 +16,7 @@ class MessageFormatter implements MessageFormatterInterface, ChoiceMessageFormat
     /**
      * @param MessageSelector $selector The message selector for pluralization
      */
-    public function __construct(MessageSelector $selector = null)
+    public function __construct(?MessageSelector $selector = null)
     {
         $this->selector = $selector ?: new MessageSelector();
     }
@@ -35,13 +35,10 @@ class MessageFormatter implements MessageFormatterInterface, ChoiceMessageFormat
      */
     public function choiceFormat($message, $number, $locale, array $parameters = [])
     {
-        $parameters = array_merge(['%count%' => $number], $parameters);
+        $message = $this->selector->choose($message, (int)$number, $locale);
+        $message = strtr($message, ['%count%' => $parameters['count'] ?? $number]);
 
-        return $this->format(
-            $this->selector->choose($message, (int)$number, $locale),
-            $locale,
-            $parameters
-        );
+        return $this->format($message, $locale, array_merge(['count' => $number], $parameters));
     }
 
     protected function formatParameters($parameters)

@@ -25,6 +25,10 @@ trait HasLanguageDefault
     protected function getLanguageDefault()
     {
         /** @noinspection PhpUndefinedFunctionInspection */
-        return function_exists('config') && function_exists('app') && \app()->has('config') ? config('app.locale.default') : 'en';
+        $locale = function_exists('config') && function_exists('app') && \app()->has('config')
+            ? config('app.locale.default')
+            : null;
+
+        return $locale ?: 'en';
     }
 }
