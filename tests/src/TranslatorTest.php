@@ -113,7 +113,7 @@ class TranslatorTest extends AbstractTest
         $translator->addResource('array', ['books' => ['labels' => ['title' => 'Title']]], 'en');
         $translator->addResource('array', ['books' => ['labels' => ['title' => 'Titlu']]], 'ro');
 
-        $model = new class {
+        $model = new class () {
             use HasTranslations;
 
             protected function getTranslateRoot()

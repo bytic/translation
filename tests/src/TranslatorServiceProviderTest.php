@@ -8,6 +8,7 @@ use Nip\Container\ContainerInterface;
 use Nip\I18n\Translator;
 use Nip\I18n\TranslatorServiceProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
+
 use const TEST_FIXTURE_PATH;
 
 /**
