@@ -11,6 +11,8 @@ use Nip\I18n\Translator\Traits\HasResourcesTrait;
 use Nip\I18n\Translator\Traits\LegacyCodeTrait;
 use Nip\I18n\Translator\Traits\TranslateTrait;
 use Nip\Locale\Detector\Pipeline\Stages\QueryStage;
+use Symfony\Component\Translation\TranslatorBagInterface;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function Nip\url;
 
@@ -18,7 +20,7 @@ use function Nip\url;
  * Class Translator
  * @package Nip\I18n
  */
-class Translator implements TranslatorInterface
+class Translator implements TranslatorInterface, TranslatorBagInterface, LocaleAwareInterface
 {
     use HasLoaderTrait;
     use HasCataloguesTrait;

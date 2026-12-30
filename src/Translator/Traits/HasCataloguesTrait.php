@@ -4,31 +4,38 @@ namespace Nip\I18n\Translator\Traits;
 
 use Nip\I18n\Message\Catalogue\MessageCatalogue;
 use Nip\I18n\Message\Catalogue\MessageCatalogueInterface;
-use Nip\I18n\Exception\NotFoundResourceException;
-use Nip\I18n\Locale\LocaleValidator;
+use Nip\I18n\Translator\Symfony\Engine;
+use Symfony\Component\Translation\MessageCatalogueInterface as SymfonyMessageCatalogueInterface;
 
 /**
- * Trait HasCataloguesTrait
- * @package Nip\I18n\Translator\Traits
+ * The catalogues are loaded and kept by Symfony's translator.
  *
- * @property $cacheDir
+ * @package Nip\I18n\Translator\Traits
  */
 trait HasCataloguesTrait
 {
     /**
-     * @var MessageCatalogue[]|MessageCatalogueInterface[]
+     * @var Engine|null
      */
-    protected $catalogues = [];
+    private $engine = null;
 
     /**
-     * @param null $locale
+     * @param null|string $locale
      * @return MessageCatalogue|MessageCatalogueInterface
      */
-    public function getCatalogue($locale = null)
+    public function getCatalogue($locale = null): SymfonyMessageCatalogueInterface
     {
-        $locale = $this->checkValidLocale($locale);
-        $this->checkLoadedCatalogue($locale);
-        return $this->catalogues[$locale];
+        return $this->engine()->getCatalogue($this->checkValidLocale($locale));
+    }
+
+    /**
+     * The catalogues loaded so far.
+     *
+     * @return MessageCatalogue[]
+     */
+    public function getCatalogues(): array
+    {
+        return $this->engine()->getCatalogues();
     }
 
     /**
@@ -37,7 +44,7 @@ trait HasCataloguesTrait
      */
     public function hasCatalogue($locale)
     {
-        return isset($this->catalogues[$locale]);
+        return $this->engine !== null && $this->engine->hasCatalogue((string) $locale);
     }
 
     /**
@@ -45,102 +52,34 @@ trait HasCataloguesTrait
      */
     public function removeCatalogue($locale)
     {
-        unset($this->catalogues[$locale]);
+        if ($this->engine !== null) {
+            $this->engine->removeCatalogue((string) $locale);
+        }
     }
 
     public function resetCatalogues()
     {
-        $this->catalogues = [];
-    }
-
-    /**
-     * @param null $locale
-     * return void
-     */
-    protected function checkLoadedCatalogue($locale = null)
-    {
-        if (!$this->hasCatalogue($locale)) {
-            $this->loadCatalogue($locale);
+        if ($this->engine !== null) {
+            $this->engine->resetCatalogues();
         }
     }
 
-    /**
-     * @param string $locale
-     */
-    protected function loadCatalogue($locale)
+    private function engine(): Engine
     {
-        if (property_exists($this, 'cacheDir')) {
-            $this->initializeCacheCatalogue($locale);
-            return;
-        }
-        $this->initializeCatalogue($locale);
-    }
-
-    /**
-     * @param string $locale
-     */
-    protected function initializeCatalogue($locale)
-    {
-        LocaleValidator::assertValidLocale($locale);
-
-        try {
-            $this->doLoadCatalogue($locale);
-        } catch (NotFoundResourceException $e) {
-            if (!$this->computeFallbackLocales($locale)) {
-                throw $e;
+        if ($this->engine === null) {
+            $this->engine = new Engine($this);
+            $this->engine->setFallbackLocales($this->getFallbackLocales());
+            foreach ($this->getAvailableResourceLocales() as $locale) {
+                $this->engine->registerLocale((string) $locale);
             }
         }
-        $this->loadFallbackCatalogues($locale);
+
+        return $this->engine;
     }
 
-    /**
-     * @param string $locale
-     */
-    protected function initializeCacheCatalogue(string $locale): void
+    public function __clone()
     {
-    }
-
-    /**
-     * @param $locale
-     */
-    protected function doLoadCatalogue($locale): void
-    {
-        $catalogue = new MessageCatalogue($locale);
-        // Set before loading, so that the fallback locales can be used when a resource is missing
-        $this->setCatalogue($locale, $catalogue);
-
-        if ($this->hasResources($locale)) {
-            $this->getResourceCollection($locale)->loadIntoCatalogue($this, $catalogue);
-        }
-    }
-
-    /**
-     * @param $locale
-     * @param MessageCatalogueInterface $catalogue
-     */
-    protected function setCatalogue($locale, MessageCatalogueInterface $catalogue)
-    {
-        $this->catalogues[$locale] = $catalogue;
-    }
-
-    /**
-     * @param $locale
-     */
-    protected function loadFallbackCatalogues($locale): void
-    {
-        $current = $this->catalogues[$locale];
-        foreach ($this->computeFallbackLocales($locale) as $fallback) {
-            if (!isset($this->catalogues[$fallback])) {
-                $this->initializeCatalogue($fallback);
-            }
-
-            $fallbackCatalogue = new MessageCatalogue($fallback, $this->catalogues[$fallback]->all());
-            foreach ($this->catalogues[$fallback]->getResources() as $resource) {
-                $fallbackCatalogue->addResource($resource);
-            }
-
-            $current->addFallbackCatalogue($fallbackCatalogue);
-            $current = $fallbackCatalogue;
-        }
+        // The engine points to the original translator
+        $this->engine = null;
     }
 }

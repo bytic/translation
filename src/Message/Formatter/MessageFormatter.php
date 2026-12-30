@@ -3,6 +3,7 @@
 namespace Nip\I18n\Message\Formatter;
 
 use Nip\I18n\Message\MessageSelector;
+use Symfony\Component\Translation\IdentityTranslator;
 
 /**
  * @author Abdellatif Ait boudad <a.aitboudad@gmail.com>
@@ -26,8 +27,21 @@ class MessageFormatter implements MessageFormatterInterface, ChoiceMessageFormat
      */
     public function format($message, $locale, array $parameters = [])
     {
-        $parameters = $this->formatParameters($parameters);
-        return $this->replaceParameters($message, $parameters);
+        $formatted = $this->formatParameters($parameters);
+
+        // Symfony code passes the whole placeholder as the name, such as %name% or {{ limit }}
+        foreach ($parameters as $name => $value) {
+            if (is_string($name) && preg_match('/^[^\w\s]/u', $name)) {
+                $formatted[$name] = $value;
+            }
+        }
+
+        // As in Symfony, a numeric %count% chooses the plural form
+        if (isset($parameters['%count%']) && is_numeric($parameters['%count%'])) {
+            return (new IdentityTranslator())->trans((string) $message, $formatted, null, $locale ?: 'en');
+        }
+
+        return $this->replaceParameters($message, $formatted);
     }
 
     /**

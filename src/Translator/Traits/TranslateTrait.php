@@ -17,11 +17,12 @@ trait TranslateTrait
      */
     public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
     {
-        if (empty($domain)) {
-            $domain = MessageCatalogueInterface::DEFAULT_DOMAIN;
-        }
-        $message = $this->getCatalogue($locale)->get((string)$id, $domain);
-        return $this->getFormatter()->format($message, $locale, $parameters);
+        return $this->engine()->trans(
+            $id,
+            $parameters,
+            $domain ?: MessageCatalogueInterface::DEFAULT_DOMAIN,
+            $this->checkValidLocale($locale)
+        );
     }
 
     /**

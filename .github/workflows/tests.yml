@@ -32,5 +32,5 @@ jobs:
           php-version: ${{ matrix.php }}
           tools: composer:v2
           coverage: none
-      - run: composer update --no-interaction --prefer-dist --no-progress --with "symfony/finder:${{ matrix.symfony }}"
+      - run: composer update --no-interaction --prefer-dist --no-progress --with "symfony/translation:${{ matrix.symfony }}" --with "symfony/finder:${{ matrix.symfony }}"
       - run: vendor/bin/phpunit --no-coverage

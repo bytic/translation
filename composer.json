@@ -25,7 +25,7 @@
     }
   },
   "require": {
-    "php": "^7.4|^8.0",
+    "php": "^8.0",
     "bytic/package-base": "^1.0",
     "bytic/container": "^0.9|^1.0|^2.0",
     "bytic/utility": "^1.0",
@@ -34,12 +34,15 @@
     "bytic/locale-detector": "^1.0|^2.0",
     "symfony/finder": "^6.0|^7.0|^8.0",
     "symfony/translation-contracts": "^2.5|^3.0",
-    "psr/http-server-middleware": "^1.0"
+    "psr/http-server-middleware": "^1.0",
+    "symfony/config": "^6.0|^7.0|^8.0",
+    "symfony/translation": "^6.0|^7.0|^8.0"
   },
   "require-dev": {
     "bytic/phpqatools": "^1.0",
     "bytic/application": "^1.0|^2.0",
-    "bytic/router": "^1.0|^2.0"
+    "bytic/router": "^1.0|^2.0",
+    "symfony/yaml": "^6.0|^7.0|^8.0"
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
@@ -50,5 +53,9 @@
       "dealerdirect/phpcodesniffer-composer-installer": true,
       "bytic/phpqatools": true
     }
+  },
+  "suggest": {
+    "ext-intl": "To use ICU messages",
+    "symfony/yaml": "To use YAML translation files"
   }
 }

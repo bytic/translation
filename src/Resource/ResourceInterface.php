@@ -2,7 +2,7 @@
 
 namespace Nip\I18n\Resource;
 
-interface ResourceInterface
+interface ResourceInterface extends \Symfony\Component\Config\Resource\ResourceInterface
 {
     /**
      * Returns a string representation of the Resource.

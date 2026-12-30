@@ -2,6 +2,6 @@
 
 namespace Nip\I18n\Exception;
 
-interface ExceptionInterface extends \Throwable
+interface ExceptionInterface extends \Symfony\Component\Translation\Exception\ExceptionInterface
 {
 }

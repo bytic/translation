@@ -115,6 +115,9 @@ trait HasResourcesTrait
     public function setResourceCollection($locale, $collection)
     {
         $this->resources[$locale] = $collection;
+        if ($this->engine !== null) {
+            $this->engine->registerLocale((string) $locale);
+        }
     }
 
     /**
