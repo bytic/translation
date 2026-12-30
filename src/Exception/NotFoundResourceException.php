@@ -2,6 +2,6 @@
 
 namespace Nip\I18n\Exception;
 
-class NotFoundResourceException extends \InvalidArgumentException implements ExceptionInterface
+class NotFoundResourceException extends \Symfony\Component\Translation\Exception\NotFoundResourceException implements ExceptionInterface
 {
 }

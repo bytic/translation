@@ -2,6 +2,6 @@
 
 namespace Nip\I18n\Exception;
 
-class LogicException extends \LogicException implements ExceptionInterface
+class LogicException extends \Symfony\Component\Translation\Exception\LogicException implements ExceptionInterface
 {
 }

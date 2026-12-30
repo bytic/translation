@@ -3,11 +3,12 @@
 namespace Nip\I18n\Translator\Traits;
 
 use Nip\I18n\Loader\LoaderInterface;
+use Symfony\Component\Translation\Loader\LoaderInterface as SymfonyLoaderInterface;
 
 trait HasLoaderTrait
 {
     /**
-     * @var LoaderInterface[]
+     * @var LoaderInterface[]|SymfonyLoaderInterface[]
      */
     protected $loaders = [];
 
@@ -15,9 +16,9 @@ trait HasLoaderTrait
      * Adds a Loader.
      *
      * @param string $format The name of the loader (@see addResource())
-     * @param LoaderInterface $loader A LoaderInterface instance
+     * @param LoaderInterface|SymfonyLoaderInterface $loader A ByTIC or Symfony loader
      */
-    public function addLoader($format, LoaderInterface $loader)
+    public function addLoader($format, LoaderInterface|SymfonyLoaderInterface $loader)
     {
         $this->loaders[$format] = $loader;
     }
@@ -33,7 +34,7 @@ trait HasLoaderTrait
 
     /**
      * @param $format
-     * @return LoaderInterface
+     * @return LoaderInterface|SymfonyLoaderInterface
      */
     public function getLoader($format)
     {

@@ -90,6 +90,9 @@ trait HasLocaleTrait
             LocaleValidator::assertValidLocale($locale);
         }
         $this->fallbackLocales = $locales;
+        if ($this->engine !== null) {
+            $this->engine->setFallbackLocales($locales);
+        }
     }
 
     /**
@@ -109,25 +112,5 @@ trait HasLocaleTrait
     public function isFallbackLocales($locale)
     {
         return in_array($locale, $this->fallbackLocales);
-    }
-
-    /**
-     * @param $locale
-     * @return array
-     */
-    protected function computeFallbackLocales($locale)
-    {
-        $locales = [];
-        foreach ($this->fallbackLocales as $fallback) {
-            if ($fallback === $locale) {
-                continue;
-            }
-            $locales[] = $fallback;
-        }
-
-        if (false !== strrchr($locale, '_')) {
-            array_unshift($locales, substr($locale, 0, -strlen(strrchr($locale, '_'))));
-        }
-        return array_unique($locales);
     }
 }

@@ -6,6 +6,8 @@ use Nip\Container\ServiceProviders\Providers\AbstractSignatureServiceProvider;
 use Nip\Container\ServiceProviders\Providers\BootableServiceProviderInterface;
 use Nip\I18n\Loader\PhpFileLoader;
 use Nip\I18n\Middleware\LocalizationMiddleware;
+use Symfony\Component\Translation\Loader\XliffFileLoader;
+use Symfony\Component\Translation\Loader\YamlFileLoader;
 
 /**
  * Class MailServiceProvider
@@ -53,6 +55,12 @@ class TranslatorServiceProvider extends AbstractSignatureServiceProvider impleme
             ->share('translator', function () {
                 $translator = new Translator('en');
                 $translator->addLoader('php', new PhpFileLoader());
+                foreach (['yaml', 'yml'] as $format) {
+                    $translator->addLoader($format, new YamlFileLoader());
+                }
+                foreach (['xlf', 'xliff'] as $format) {
+                    $translator->addLoader($format, new XliffFileLoader());
+                }
                 return $translator;
             });
     }
@@ -71,8 +79,35 @@ class TranslatorServiceProvider extends AbstractSignatureServiceProvider impleme
         $translator = $this->getContainer()->get('translator');
 
         foreach ($languages as $language) {
-            $translator->addResource('php', $basDirectory . DIRECTORY_SEPARATOR . $language, $language);
+            $directory = $basDirectory . DIRECTORY_SEPARATOR . $language;
+            $files = $this->findSymfonyFiles($directory);
+
+            // A folder with only YAML or XLIFF files has nothing for the PHP loader
+            if ($files === [] || glob($directory . DIRECTORY_SEPARATOR . '*.php')) {
+                $translator->addResource('php', $directory, $language);
+            }
+            foreach ($files as $file) {
+                $translator->addResource(pathinfo($file, PATHINFO_EXTENSION), $file, $language);
+            }
         }
+    }
+
+    /**
+     * The YAML and XLIFF files in the folder of a language. Like the PHP files, they go in the default domain.
+     *
+     * @param string $directory
+     * @return string[]
+     */
+    private function findSymfonyFiles($directory)
+    {
+        $files = [];
+        foreach (is_dir($directory) ? scandir($directory) : [] as $name) {
+            if (preg_match('/\.(ya?ml|xlf|xliff)$/', $name)) {
+                $files[] = $directory . DIRECTORY_SEPARATOR . $name;
+            }
+        }
+
+        return $files;
     }
 
     /**
