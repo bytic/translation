@@ -14,6 +14,7 @@ use Nip\Locale\Detector\Pipeline\Stages\QueryStage;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+
 use function Nip\url;
 
 /**
