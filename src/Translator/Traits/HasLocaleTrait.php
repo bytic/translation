@@ -51,7 +51,7 @@ trait HasLocaleTrait
      */
     public function getLocale(): string
     {
-        return $this->locale;
+        return $this->locale ?? 'en';
     }
 
     /**

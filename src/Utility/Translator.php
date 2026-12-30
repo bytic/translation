@@ -12,15 +12,11 @@ class Translator
 {
     public static function instance(): ?TranslatorInterface
     {
-        static $instance = false;
-        if ($instance === false) {
-            try {
-                $instance = Container::get('translator');
-            } catch (\Exception $e) {
-                $instance = null;
-            }
+        try {
+            return Container::get('translator');
+        } catch (\Exception $e) {
+            return null;
         }
-        return $instance;
     }
 
     public static function trans()

@@ -35,4 +35,9 @@ trait BackendTrait
     {
         $this->translator = $translator;
     }
+
+    protected function initTranslator()
+    {
+        $this->setTranslator(translator());
+    }
 }

@@ -35,7 +35,11 @@ class Resource implements ResourceInterface
 
     public function __toString()
     {
-        // TODO: Implement __toString() method.
+        $resource = is_scalar($this->resource) || $this->resource instanceof \Stringable
+            ? (string) $this->resource
+            : md5(serialize($this->resource));
+
+        return $this->format . '.' . $this->domain . '.' . $resource;
     }
 
     /**

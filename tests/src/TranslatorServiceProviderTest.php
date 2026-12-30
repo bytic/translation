@@ -7,6 +7,8 @@ use Nip\Container\Container;
 use Nip\Container\ContainerInterface;
 use Nip\I18n\Translator;
 use Nip\I18n\TranslatorServiceProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
+
 use const TEST_FIXTURE_PATH;
 
 /**
@@ -41,6 +43,7 @@ class TranslatorServiceProviderTest extends AbstractTest
      * @param $config
      * @param $return
      */
+    #[DataProvider('data_registerLanguages')]
     public function test_registerLanguages($config, $return)
     {
         $provider = new TranslatorServiceProvider();
@@ -54,13 +57,27 @@ class TranslatorServiceProviderTest extends AbstractTest
         $provider->setContainer($container);
         $provider->registerLanguages();
 
-        self::assertSame($return, $container->get('translation.languages'));
+        self::assertSame($return, $container->get('translation.languages')->toArray());
+    }
+
+    public function test_legacy_getLanguages_returns_array()
+    {
+        $container = new Container();
+        $container->set('translation.languages', ['ro', 'en']);
+        $previous = Container::getInstance();
+        Container::setInstance($container);
+
+        try {
+            self::assertSame(['ro', 'en'], (new Translator())->getLanguages());
+        } finally {
+            Container::setInstance($previous);
+        }
     }
 
     /**
      * @return array
      */
-    public function data_registerLanguages()
+    public static function data_registerLanguages()
     {
         return [
             ['', []],
